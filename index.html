@@ -4,13 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DUNE — Tiểu thuyết hiện đại | Thuyết trình Ngữ Văn 12</title>
+  <title>DUNE: Tóm tắt 6 tiểu thuyết và phim chuyển thể</title>
   <meta name="description"
-    content="Trang thuyết trình Ngữ Văn 12 về tiểu thuyết Dune của Frank Herbert — tác phẩm khoa học viễn tưởng vĩ đại nhất mọi thời đại.">
+    content="Tóm tắt cốt truyện sáu tiểu thuyết Dune của Frank Herbert, từ Dune (1965) đến Chapterhouse: Dune (1985), kèm các phim chuyển thể và điểm khác biệt giữa sách và phim.">
+  <meta name="theme-color" content="#070504">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Cinzel:wght@400;500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
@@ -18,460 +19,1021 @@
 
 <body>
 
-  <!-- SCROLL PROGRESS -->
-  <div class="scroll-progress" id="scrollProgress"></div>
+  <!-- SVG FILTERS: worn ink for rubber stamps -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="grain" />
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough" />
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.75" result="holes" />
+        <feComposite in="rough" in2="holes" operator="in" />
+      </filter>
+    </defs>
+  </svg>
 
-  <!-- CUSTOM CURSOR -->
+  <!-- CINEMA LAYERS -->
+  <canvas class="sand-canvas" id="sandCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
   <div class="cursor-dot" id="cursorDot"></div>
   <div class="cursor-ring" id="cursorRing"></div>
 
-  <!-- LOADING -->
+  <div class="hud" id="hud" aria-hidden="true">
+    <span class="hud-rec"></span><span id="hudScene">Mở đầu</span><span class="hud-alert" data-i18n="hud.worm">Dấu hiệu sâu cát</span><span class="hud-sep">·</span><span class="hud-tc" id="hudTc">00:00:00:00</span>
+  </div>
+
+  <!-- LOADER: film leader countdown -->
   <div class="loader" id="loader">
-    <div class="loader-glyph"></div>
-    <div class="loader-text">Arrakis</div>
-    <div class="loader-sub">Đang tải thế giới Dune</div>
+    <div class="leader">
+      <svg class="leader-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" />
+        <circle cx="100" cy="100" r="74" />
+        <line x1="100" y1="0" x2="100" y2="200" />
+        <line x1="0" y1="100" x2="200" y2="100" />
+      </svg>
+      <div class="leader-sweep"></div>
+      <span class="leader-num" id="leaderNum">3</span>
+    </div>
+    <p class="loader-sub" data-i18n="loader.sub">Đang tải thế giới Dune</p>
+    <p class="loader-skip" data-i18n="loader.skip">Nhấn để bỏ qua</p>
   </div>
 
   <!-- NAVIGATION -->
   <nav id="navbar">
-    <div class="nav-brand">Dune · 1965</div>
+    <a href="#hero" class="nav-brand">Dune <span>·</span> Saga</a>
     <ul class="nav-links">
-      <li><a href="#author" data-section="author">Tác giả</a></li>
-      <li><a href="#overview" data-section="overview">Tổng quan</a></li>
-      <li><a href="#core-themes" data-section="core-themes">Chủ đề</a></li>
-      <li><a href="#narrative" data-section="narrative">Đặc trưng</a></li>
-      <li><a href="#themes" data-section="themes">Tư tưởng</a></li>
-      <li><a href="#comparison" data-section="comparison">Liên hệ</a></li>
-      <li><button id="themeToggleBtn" class="theme-toggle" aria-label="Đổi giao diện"><i
-            class="fa-solid fa-sun"></i></button></li>
+      <li><a href="#overview" data-section="overview" data-i18n="nav.overview">Tổng quan</a></li>
+      <li><a href="#timeline-section" data-section="timeline-section" data-i18n="nav.timeline">Dòng thời gian</a></li>
+      <li><a href="#contents" data-section="books" data-i18n="nav.books">Tiểu thuyết</a></li>
+      <li><a href="#films" data-section="films" data-i18n="nav.films">Phim</a></li>
+      <li><a href="#comparison" data-section="comparison" data-i18n="nav.compare">Sách và phim</a></li>
     </ul>
-    <button class="hamburger" id="hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="nav-tools">
+      <div class="lang-switch" role="group" aria-label="Ngôn ngữ / Language">
+        <button class="lang-btn" data-lang="vi" aria-pressed="true">VI</button>
+        <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button id="themeToggleBtn" class="theme-toggle" aria-label="Đổi giao diện"><i class="fa-solid fa-sun"></i></button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </nav>
 
   <div class="mobile-menu" id="mobileMenu">
-    <a href="#author">Tác giả</a>
-    <a href="#overview">Tổng quan</a>
-    <a href="#core-themes">Chủ đề</a>
-    <a href="#narrative">Đặc trưng</a>
-    <a href="#themes">Tư tưởng</a>
-    <a href="#comparison">Liên hệ</a>
-    <button id="mobileThemeToggleBtn" class="theme-toggle mobile-toggle" aria-label="Đổi giao diện"><i
-        class="fa-solid fa-sun"></i> Đổi giao diện</button>
+    <a href="#overview" data-i18n="nav.overview">Tổng quan</a>
+    <a href="#timeline-section" data-i18n="nav.timeline">Dòng thời gian</a>
+    <a href="#contents" data-i18n="nav.books">Tiểu thuyết</a>
+    <a href="#films" data-i18n="nav.films">Phim</a>
+    <a href="#comparison" data-i18n="nav.compare">Sách và phim</a>
+    <div class="mobile-tools">
+      <button id="mobileThemeToggleBtn" class="theme-toggle mobile-toggle" aria-label="Đổi giao diện"><i
+          class="fa-solid fa-sun"></i> <span data-i18n="nav.theme">Đổi giao diện</span></button>
+    </div>
   </div>
 
-  <!-- HERO -->
-  <section class="hero" id="hero">
-    <div class="hero-bg"></div>
-    <canvas class="hero-canvas" id="heroCanvas"></canvas>
-    <div class="hero-content">
-      <div class="hero-eyebrow">Truyện ngắn, tiểu thuyết hiện đại</div>
-      <h1 class="hero-title">DUNE</h1>
-      <div class="hero-divider"></div>
-      <p class="hero-subtitle">Hành tinh cát, nơi hương dược kiểm soát vũ trụ</p>
-      <p class="hero-meta">Frank Herbert · 1965 · Thuyết trình Ngữ Văn 12</p>
-    </div>
-    <div class="scroll-indicator">
-      <span>Cuộn xuống</span>
-      <div class="scroll-line"></div>
-    </div>
-  </section>
+  <!-- CHAPTER RAIL -->
+  <nav class="chapter-rail" id="chapterRail" aria-label="Chapters">
+    <a href="#book-1" data-book="book-1"><span class="rail-title">Dune</span><span class="rail-num">I</span></a>
+    <a href="#book-2" data-book="book-2"><span class="rail-title">Dune Messiah</span><span class="rail-num">II</span></a>
+    <a href="#book-3" data-book="book-3"><span class="rail-title">Children of Dune</span><span class="rail-num">III</span></a>
+    <a href="#book-4" data-book="book-4"><span class="rail-title">God Emperor of Dune</span><span class="rail-num">IV</span></a>
+    <a href="#book-5" data-book="book-5"><span class="rail-title">Heretics of Dune</span><span class="rail-num">V</span></a>
+    <a href="#book-6" data-book="book-6"><span class="rail-title">Chapterhouse: Dune</span><span class="rail-num">VI</span></a>
+  </nav>
 
-  <!-- 01 — AUTHOR -->
-  <section id="author" class="author-section">
+  <main>
+
+    <!-- ===== HERO: ARRAKIS AT DUSK ===== -->
+    <section class="hero film-dark" id="hero" data-scene="hud.open">
+      <div class="hero-scene" aria-hidden="true" data-heat="0.6 0.84" data-worm="0.75">
+        <img class="photo hero-photo" src="images/photos/liwa-desert.jpg" alt="" decoding="async" fetchpriority="high" data-speed="0.25">
+        <div class="wind"></div>
+      </div>
+
+      <div class="letterbox letterbox-top"></div>
+      <div class="letterbox letterbox-bottom"></div>
+      <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 00 · Arrakis</div>
+      <div class="frame-hud frame-hud-right">10191 AG</div>
+
+      <div class="hero-content">
+        <p class="hero-presents" data-i18n="hero.presents">Biên niên sử của Frank Herbert</p>
+        <h1 class="hero-title" aria-label="Dune">
+          <span class="hl-mask"><span class="hl" style="--i:0">D</span></span><span class="hl-mask"><span class="hl" style="--i:1">U</span></span><span class="hl-mask"><span class="hl" style="--i:2">N</span></span><span class="hl-mask"><span class="hl" style="--i:3">E</span></span>
+        </h1>
+        <p class="hero-eyebrow" data-i18n="hero.eyebrow">Tóm tắt cốt truyện · Sáu tiểu thuyết và phim</p>
+      </div>
+
+      <p class="film-sub hero-sub" data-i18n="hero.sub">Từ Paul Atreides đến Con Đường Vàng: năm nghìn năm lịch sử của hành tinh cát</p>
+
+      <div class="hero-bar">
+        <span data-i18n="hero.meta">Frank Herbert · 1965 đến 1985 · 6 cuốn</span>
+        <a href="#overview" class="hero-scroll"><span data-i18n="hero.scroll">Cuộn xuống</span><span class="scroll-line"></span></a>
+      </div>
+    </section>
+
+    <!-- FILM STRIP MARQUEE -->
+    <div class="marquee film-dark" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Dune</span><i>◆</i><span>Dune Messiah</span><i>◆</i><span>Children of Dune</span><i>◆</i><span>God Emperor of Dune</span><i>◆</i><span>Heretics of Dune</span><i>◆</i><span>Chapterhouse: Dune</span><i>◆</i>
+        <span>Dune</span><i>◆</i><span>Dune Messiah</span><i>◆</i><span>Children of Dune</span><i>◆</i><span>God Emperor of Dune</span><i>◆</i><span>Heretics of Dune</span><i>◆</i><span>Chapterhouse: Dune</span><i>◆</i>
+      </div>
+    </div>
+
+    <!-- ===== 01 OVERVIEW: THE TITLE PAGE ===== -->
+    <section id="overview" class="overview" data-scene="nav.overview">
+      <div class="container">
+        <span class="eyebrow reveal" data-i18n="ov.label">01 · Tổng quan</span>
+        <p class="statement split-words" data-i18n="ov.statement">Sáu cuốn sách. Hai mươi năm sáng tác. Năm nghìn năm lịch sử
+          hư cấu. Và một lời cảnh báo xuyên suốt: <em>đừng trao số phận của mình cho một vị anh hùng.</em></p>
+
+        <div class="spread reveal">
+          <div class="paper page page-left">
+            <figure class="frontis">
+              <div class="frontis-frame"><img src="frank-herbert.jpg" alt="Frank Herbert"></div>
+              <figcaption>
+                <span class="smallcaps">Frank Herbert</span>
+                <span>1920 - 1986</span>
+              </figcaption>
+            </figure>
+            <span class="folio">ii</span>
+          </div>
+          <div class="paper page page-right">
+            <div class="title-page">
+              <p class="tp-kicker" data-i18n="ov.tp1">Biên niên sử</p>
+              <p class="tp-title">Dune</p>
+              <span class="rule-ornament" aria-hidden="true"><i></i>◆<i></i></span>
+              <p class="tp-by" data-i18n="ov.tp2">Sáu tập tiểu thuyết của</p>
+              <p class="tp-author">Frank Herbert</p>
+              <p class="tp-years">1965 · 1985</p>
+            </div>
+            <div class="stats">
+              <div class="stat"><span class="stat-num" data-count="6">6</span><span class="stat-label" data-i18n="ov.s1">tiểu thuyết</span></div>
+              <div class="stat"><span class="stat-num" data-count="20">20</span><span class="stat-label" data-i18n="ov.s2">năm sáng tác</span></div>
+              <div class="stat"><span class="stat-num" data-count="5000">5.000</span><span class="stat-label" data-i18n="ov.s3">năm lịch sử</span></div>
+            </div>
+            <p class="book-text dropcap" data-i18n="ov.bio1">Frank Herbert là nhà văn Mỹ, từng làm phóng viên trước khi dành sáu năm
+              nghiên cứu sinh thái học, tôn giáo và chính trị để viết Dune. Ba cuốn đầu kể về <strong>Paul Atreides</strong>
+              và hai người con của anh. Cuốn thứ tư nhảy tới 3.500 năm sau, dưới triều đại của <strong>Leto II</strong>.
+              Hai cuốn cuối diễn ra thêm khoảng 1.500 năm sau nữa, khi nhân loại đã tản mát khắp vũ trụ.</p>
+            <p class="book-text" data-i18n="ov.bio2">Mỗi cuốn sau đều lật lại những gì người đọc tưởng là chiến thắng ở
+              cuốn trước.</p>
+            <div class="stamp" data-i18n="ov.stamp">Có tiết lộ<br>nội dung</div>
+            <p class="spoiler-note" data-i18n="ov.spoiler">Trang này tiết lộ toàn bộ cốt truyện, bao gồm cả kết thúc của từng cuốn.</p>
+            <span class="folio">iii</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUOTE: subtitle scene -->
+    <section class="quote-section film-dark">
+      <div class="scene-media" aria-hidden="true">
+        <img class="photo" src="images/photos/sand-dune-ripples.jpg" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="letterbox letterbox-top"></div>
+      <div class="letterbox letterbox-bottom"></div>
+      <div class="container">
+        <p class="quote-text split-words" data-i18n="quote.text">Ta không được sợ hãi. Sợ hãi là kẻ giết chóc tâm trí. Sợ hãi là cái
+          chết nhỏ mang đến sự hủy diệt hoàn toàn. Ta sẽ đối mặt với nỗi sợ của mình. Ta sẽ để nó đi qua và xuyên qua ta.
+          Và khi nó đi qua, nơi nỗi sợ đi qua sẽ chẳng còn gì. Chỉ mình ta ở lại.</p>
+        <p class="quote-author reveal" data-i18n="quote.author">Kinh cầu chống sợ hãi · Bene Gesserit</p>
+      </div>
+    </section>
+
+    <!-- ===== 02 TIMELINE: A REEL OF FILM ===== -->
+    <section id="timeline-section" class="hscroll film-dark" data-scene="nav.timeline">
+      <div class="hscroll-sticky">
+        <div class="container hscroll-head">
+          <div>
+            <span class="eyebrow" data-i18n="tl.label">02 · Dòng thời gian</span>
+            <h2 class="section-title" data-i18n="tl.title">Ba thời đại,<br><em>năm nghìn năm</em></h2>
+          </div>
+          <p class="section-body" data-i18n="tl.body">Mốc thời gian trong truyện tính theo lịch AG (sau khi Hội Vũ trụ thành
+            lập). Năm 10191 AG là mốc cả hai bản phim dùng cho cuốn đầu tiên.</p>
+        </div>
+        <div class="reel">
+          <div class="hscroll-track" id="hTrack">
+            <article class="era-card pal-1">
+              <div class="frame-scene"><span class="frame-code">1A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.1">Kỷ nguyên Muad'Dib</span>
+                <div class="era-time" data-i18n="tl.1.time">10191 AG · Xuất bản 1965</div>
+                <h3>Dune</h3>
+                <p data-i18n="tl.1.text">Gia tộc Atreides sụp đổ trên Arrakis. Paul trở thành Muad'Dib, lãnh đạo người Fremen và
+                  chiếm ngai vàng.</p>
+                <a href="#book-1" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+            <article class="era-card pal-2">
+              <div class="frame-scene"><span class="frame-code">2A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.1">Kỷ nguyên Muad'Dib</span>
+                <div class="era-time" data-i18n="tl.2.time">12 năm sau · Xuất bản 1969</div>
+                <h3>Dune Messiah</h3>
+                <p data-i18n="tl.2.text">Hoàng đế Paul đối mặt với âm mưu lật đổ và cái giá của cuộc thánh chiến mang tên mình.</p>
+                <a href="#book-2" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+            <article class="era-card pal-3">
+              <div class="frame-scene"><span class="frame-code">3A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.1">Kỷ nguyên Muad'Dib</span>
+                <div class="era-time" data-i18n="tl.3.time">9 năm sau · Xuất bản 1976</div>
+                <h3>Children of Dune</h3>
+                <p data-i18n="tl.3.text">Cặp song sinh Leto II và Ghanima lớn lên giữa một đế chế mục ruỗng dưới quyền nhiếp chính
+                  của Alia.</p>
+                <a href="#book-3" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+            <article class="era-card pal-4">
+              <div class="frame-scene"><span class="frame-code">4A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.2">Triều đại Leto II</span>
+                <div class="era-time" data-i18n="tl.4.time">Khoảng 3.500 năm sau · Xuất bản 1981</div>
+                <h3>God Emperor of Dune</h3>
+                <p data-i18n="tl.4.text">Leto II, nửa người nửa giun cát, cai trị vũ trụ như một bạo chúa để dẫn nhân loại theo
+                  Con Đường Vàng.</p>
+                <a href="#book-4" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+            <article class="era-card pal-5">
+              <div class="frame-scene"><span class="frame-code">5A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.3">Thời Tản Mát</span>
+                <div class="era-time" data-i18n="tl.5.time">Khoảng 1.500 năm sau · Xuất bản 1984</div>
+                <h3>Heretics of Dune</h3>
+                <p data-i18n="tl.5.text">Hội Bene Gesserit đối đầu với Honored Matres, thế lực bí ẩn trở về từ Cuộc Tản Mát.</p>
+                <a href="#book-5" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+            <article class="era-card pal-6">
+              <div class="frame-scene"><span class="frame-code">6A</span></div>
+              <div class="frame-body">
+                <span class="era-tag" data-i18n="era.3">Thời Tản Mát</span>
+                <div class="era-time" data-i18n="tl.6.time">Vài năm sau · Xuất bản 1985</div>
+                <h3>Chapterhouse: Dune</h3>
+                <p data-i18n="tl.6.text">Bị săn đuổi đến căn cứ cuối cùng, Bene Gesserit tìm cách sống sót bằng cách tái tạo một
+                  Arrakis mới.</p>
+                <a href="#book-6" class="era-link"><span data-i18n="common.read">Đọc tóm tắt</span> <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="container">
+          <div class="hscroll-progress"><span id="hProgress"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="books">
+
+      <!-- ===== 03 THE BOOKSHELF ===== -->
+      <section id="contents" class="contents" data-nav="books" data-scene="nav.books">
+        <div class="container">
+          <span class="eyebrow reveal" data-i18n="idx.label">03 · Sáu cuốn sách</span>
+          <div class="contents-head">
+            <h2 class="section-title reveal" data-i18n="idx.title">Sáu cuốn,<br><em>một biên niên sử</em></h2>
+            <p class="section-body reveal" data-i18n="idx.body">Những ấn bản bìa mềm đã ngả màu thời gian. Chọn một cuốn để mở
+              phần tóm tắt.</p>
+          </div>
+          <div class="shelf">
+            <a class="pb pal-1 reveal" href="#book-1">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/dune-1965.jpg" alt="Dune (Chilton, 1965)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>Dune</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">I</span> Dune<span class="pb-ed">Chilton · 1965</span></span>
+            </a>
+            <a class="pb pal-2 reveal" href="#book-2">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/dune-messiah-1969.jpg" alt="Dune Messiah (Putnam, 1969)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>Dune Messiah</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">II</span> Dune Messiah<span class="pb-ed">Putnam · 1969</span></span>
+            </a>
+            <a class="pb pal-3 reveal" href="#book-3">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/children-of-dune-1976.jpg" alt="Children of Dune (Berkley, 1976)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>Children of Dune</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">III</span> Children of Dune<span class="pb-ed">Berkley · 1976</span></span>
+            </a>
+            <a class="pb pal-4 reveal" href="#book-4">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/god-emperor-of-dune-1981.jpg" alt="God Emperor of Dune (Putnam, 1981)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>God Emperor of Dune</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">IV</span> God Emperor of Dune<span class="pb-ed">Putnam · 1981</span></span>
+            </a>
+            <a class="pb pal-5 reveal" href="#book-5">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/heretics-of-dune-1985.jpg" alt="Heretics of Dune (Berkley, 1985)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>Heretics of Dune</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">V</span> Heretics of Dune<span class="pb-ed">Berkley · 1985</span></span>
+            </a>
+            <a class="pb pal-6 reveal" href="#book-6">
+              <span class="pb-3d">
+                <span class="pb-cover"><img src="images/covers/chapterhouse-dune-1985.jpg" alt="Chapterhouse: Dune (Putnam, 1985)" loading="lazy" decoding="async"></span>
+                <span class="pb-spine"><span>Chapterhouse: Dune</span></span>
+                <span class="pb-pages"></span>
+              </span>
+              <span class="pb-caption"><span class="pb-cap-num">VI</span> Chapterhouse: Dune<span class="pb-ed">Putnam · 1985</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 1 ===== -->
+      <section id="book-1" class="book pal-1" data-nav="books" data-scene-title="Dune">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true" data-heat="0.17 0.4" data-worm="0.36">
+            <img class="photo" src="images/photos/erg-chebbi-sunset.jpg" alt="" loading="lazy" decoding="async">
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 01</div>
+          <div class="frame-hud frame-hud-right">1965</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b1.kicker">Cuốn một</span>
+            <h2 class="scene-name">Dune</h2>
+            <p class="scene-vn" data-i18n="b1.vn">Xứ Cát</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b1.tag">Một cậu bé quý tộc mất tất cả, rồi trở thành đấng cứu thế của một dân tộc sa mạc.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>Dune</span><span data-i18n="b1.label">Cuốn 1 · 1965</span></header>
+            <p class="colophon"><span>Arrakis, Caladan</span><span>Paul Atreides</span><span data-i18n="b1.c1">Giải Hugo và Nebula</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b1.s1.h">Cái bẫy mang tên Arrakis</h4>
+                    <p data-i18n="b1.s1.p">Hoàng đế Shaddam IV giao hành tinh sa mạc Arrakis, nơi duy nhất sản sinh hương dược
+                      melange, cho Công tước Leto Atreides thay thế Gia tộc Harkonnen. Trước khi lên đường, cậu con trai 15 tuổi
+                      Paul phải vượt qua phép thử Gom Jabbar của Mẹ Bề trên Mohiam. Mẹ cậu, Lady Jessica, là một nữ tu Bene
+                      Gesserit đã trái lệnh hội khi sinh con trai thay vì con gái.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b1.s2.h">Phản bội và sụp đổ</h4>
+                    <p data-i18n="b1.s2.p">Bác sĩ Yueh, bị Harkonnen bắt vợ làm con tin, tắt khiên bảo vệ dinh thự. Nam tước
+                      Vladimir Harkonnen cùng đội quân Sardaukar của Hoàng đế tràn vào. Leto chết sau khi cố dùng chiếc răng độc
+                      giết Nam tước. Duncan Idaho hy sinh để Paul và Jessica trốn thoát vào sa mạc.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b1.s3.h">Muad'Dib</h4>
+                    <p data-i18n="b1.s3.p">Hai mẹ con gia nhập bộ lạc Fremen của Stilgar. Paul giết Jamis trong một trận đấu tay
+                      đôi và nhận tên Usul, Muad'Dib. Jessica uống Nước Sự Sống để trở thành Mẹ Bề trên của người Fremen, khiến
+                      bào thai Alia thức tỉnh ngay trong bụng mẹ. Paul học cưỡi giun cát, yêu Chani và có con trai đầu lòng Leto,
+                      nhưng đứa bé chết trong một trận tập kích.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b1.s4.h">Kwisatz Haderach</h4>
+                    <p data-i18n="b1.s4.p">Khoảng hai năm sau, Paul uống Nước Sự Sống, hôn mê ba tuần rồi tỉnh dậy với khả năng
+                      nhìn thấu quá khứ và tương lai. Giữa cơn bão cát, Fremen dùng vũ khí nguyên tử của gia tộc phá Tường Khiên
+                      và cưỡi giun tấn công. Cô bé Alia đâm chết Nam tước bằng kim Gom Jabbar, còn Paul giết Feyd-Rautha trong
+                      trận đấu tay đôi.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="common.ending">Kết thúc</h4>
+                    <p data-i18n="b1.s5.p">Paul đe dọa phá hủy toàn bộ hương dược, buộc Shaddam thoái vị. Anh cưới công chúa
+                      Irulan để hợp thức hóa ngai vàng nhưng chỉ yêu Chani. Chiến thắng của Paul cũng là thất bại của anh: cuộc
+                      thánh chiến nhân danh Muad'Dib mà anh từng thấy trong ảo ảnh giờ không ai ngăn được nữa.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item">
+                  <span class="frame-no">1A</span>
+                  <div class="film-year">2021 · Denis Villeneuve</div>
+                  <h4>Dune: Part One</h4>
+                  <p data-i18n="b1.f1">Timothée Chalamet, Rebecca Ferguson, Oscar Isaac, Jason Momoa. Chuyển thể nửa đầu sách,
+                    kết thúc khi Paul giết Jamis và đi theo người Fremen. Liet-Kynes được đổi thành nhân vật nữ.</p>
+                </div>
+                <div class="film-item">
+                  <span class="frame-no">1B</span>
+                  <div class="film-year">2024 · Denis Villeneuve</div>
+                  <h4>Dune: Part Two</h4>
+                  <p data-i18n="b1.f2">Nửa sau của sách, thêm Zendaya (Chani) và Austin Butler (Feyd-Rautha). Phim bỏ khoảng
+                    thời gian hai năm, Alia chưa ra đời, Paul tự tay giết Nam tước, và Chani quay lưng bỏ đi ở cảnh cuối vì phản
+                    đối thánh chiến.</p>
+                </div>
+                <div class="film-item">
+                  <span class="frame-no">1C</span>
+                  <div class="film-year">1984 · David Lynch</div>
+                  <h4>Dune</h4>
+                  <p data-i18n="b1.f3">Kyle MacLachlan vai Paul. Rút gọn mạnh cốt truyện, thêm vũ khí âm thanh và kết thúc bằng
+                    cảnh mưa rơi xuống Arrakis, biến Paul thành một vị thần thật sự, ngược với ý đồ cảnh báo của Herbert.</p>
+                </div>
+                <div class="film-item">
+                  <span class="frame-no">1D</span>
+                  <div class="film-year" data-i18n="film.scifi2000">2000 · Kênh Sci Fi</div>
+                  <h4>Frank Herbert's Dune</h4>
+                  <p data-i18n="b1.f4">Phim truyền hình ba tập do John Harrison đạo diễn, bám sát sách hơn bản 1984.</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">1</footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 2 ===== -->
+      <section id="book-2" class="book pal-2" data-nav="books" data-scene-title="Dune Messiah">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true" data-heat="0.06 0.3">
+            <img class="photo" src="images/photos/rub-al-khali-kz05.jpg" alt="" loading="lazy" decoding="async">
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 02</div>
+          <div class="frame-hud frame-hud-right">1969</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b2.kicker">Cuốn hai</span>
+            <h2 class="scene-name">Dune Messiah</h2>
+            <p class="scene-vn" data-i18n="b2.vn">Đấng Cứu Thế Xứ Cát (tạm dịch)</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b2.tag">Herbert viết cuốn này để nói thẳng: Paul không phải là anh hùng.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>Dune Messiah</span><span data-i18n="b2.label">Cuốn 2 · 1969</span></header>
+            <p class="colophon"><span data-i18n="b2.c1">12 năm sau cuốn 1</span><span data-i18n="b2.c2">Hoàng đế Paul Muad'Dib</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b2.s1.h">Đế chế của nỗi kinh hoàng</h4>
+                    <p data-i18n="b2.s1.p">Mười hai năm sau, cuộc thánh chiến của Fremen đã giết 61 tỷ người. Paul là Hoàng đế
+                      kiêm vị thần của một tôn giáo khổng lồ mà chính anh căm ghét, nhưng tầm nhìn tiên tri cho anh thấy mọi lối
+                      thoát khác còn tồi tệ hơn.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b2.s2.h">Liên minh âm mưu</h4>
+                    <p data-i18n="b2.s2.p">Hội Bene Gesserit, Hội Vũ trụ, người Tleilaxu và cả hoàng hậu Irulan bắt tay để lật
+                      đổ Paul. Món quà họ gửi đến là Hayt, một ghola (người được tái tạo từ xác) của Duncan Idaho, được cài sẵn
+                      lệnh ám sát. Irulan lén cho Chani dùng thuốc tránh thai để Chani không thể sinh người thừa kế.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b2.s3.h">Hoàng đế mù</h4>
+                    <p data-i18n="b2.s3.p">Một quả bom "đá thiêu" trong âm mưu ám sát làm Paul mù cả hai mắt. Thế nhưng nhờ tầm
+                      nhìn tiên tri, anh vẫn đi lại và nhìn thấy mọi thứ, khiến người Fremen càng thêm kính sợ.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b2.s4.h">Cái giá phải trả</h4>
+                    <p data-i18n="b2.s4.p">Chani chết khi sinh đôi Leto II và Ghanima. Tleilaxu Scytale đề nghị hồi sinh Chani
+                      thành ghola để đổi lấy sự khuất phục của Paul, nhưng anh từ chối. Hayt vượt qua được lệnh cài sẵn và lấy
+                      lại ký ức thật của Duncan Idaho.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="common.ending">Kết thúc</h4>
+                    <p data-i18n="b2.s5.p">Tầm nhìn tiên tri của Paul dừng lại ở cái chết của Chani, để lại anh mù thật sự. Theo
+                      tục lệ Fremen dành cho người mù, Paul một mình đi vào sa mạc. Alia trở thành nhiếp chính và kết hôn với
+                      Duncan.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item">
+                  <span class="frame-no">2A</span>
+                  <div class="film-year" data-i18n="film.part3date">Dự kiến 18/12/2026 · Denis Villeneuve</div>
+                  <h4>Dune: Part Three</h4>
+                  <p data-i18n="b2.f1">Chuyển thể Dune Messiah, với Timothée Chalamet và Zendaya trở lại, Robert Pattinson vai
+                    Scytale, Jason Momoa cũng tái xuất. Phim chưa ra rạp ở thời điểm cập nhật trang nên chưa thể so sánh nội
+                    dung.</p>
+                </div>
+                <div class="film-item">
+                  <span class="frame-no">2B</span>
+                  <div class="film-year" data-i18n="film.scifi2003">2003 · Kênh Sci Fi</div>
+                  <h4>Frank Herbert's Children of Dune</h4>
+                  <p data-i18n="b2.f2">Phim truyền hình ba tập, tập đầu chuyển thể Dune Messiah, hai tập sau chuyển thể Children
+                    of Dune.</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">2</footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 3 ===== -->
+      <section id="book-3" class="book pal-3" data-nav="books" data-scene-title="Children of Dune">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true" data-heat="0.15 0.36">
+            <img class="photo" src="images/photos/erg-chebbi-evening.jpg" alt="" loading="lazy" decoding="async">
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 03</div>
+          <div class="frame-hud frame-hud-right">1976</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b3.kicker">Cuốn ba</span>
+            <h2 class="scene-name">Children of Dune</h2>
+            <p class="scene-vn" data-i18n="b3.vn">Những Đứa Con Xứ Cát (tạm dịch)</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b3.tag">Người con trai chọn con đường mà người cha không dám bước.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>Children of Dune</span><span data-i18n="b3.label">Cuốn 3 · 1976</span></header>
+            <p class="colophon"><span data-i18n="b3.c1">9 năm sau cuốn 2</span><span>Leto II, Ghanima, Alia</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b3.s1.h">Nhiếp chính bị chiếm hữu</h4>
+                    <p data-i18n="b3.s1.p">Alia, vì sinh ra đã mang ký ức của tổ tiên, dần bị nhân cách Nam tước Harkonnen bên
+                      trong chiếm lấy. Bene Gesserit gọi đó là "Ghê Tởm". Lady Jessica trở về Arrakis và nhận ra con gái mình đã
+                      thay đổi. Cùng lúc, Arrakis đang được phủ xanh, giun cát và lối sống Fremen cũ dần biến mất.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b3.s2.h">Âm mưu Corrino</h4>
+                    <p data-i18n="b3.s2.p">Wensicia, em gái Irulan, muốn đưa con trai Farad'n lên ngôi nên thả những con hổ Laza
+                      được huấn luyện để giết cặp song sinh chín tuổi. Leto II giả chết và trốn vào sa mạc. Ghanima ở lại, tự
+                      thôi miên để tin anh trai đã chết và thề sẽ giết Farad'n.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b3.s3.h">Con Đường Vàng</h4>
+                    <p data-i18n="b3.s3.p">Leto bị bắt, bị ép dùng hương dược liều cao và nhìn thấy "Con Đường Vàng": con đường
+                      duy nhất cứu nhân loại khỏi diệt vong. Cậu khoác lên người lớp cá cát (ấu trùng giun), biến da mình thành
+                      một lớp vỏ ban cho sức mạnh siêu phàm và tuổi thọ hàng nghìn năm.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b3.s4.h">Nhà Truyền giáo</h4>
+                    <p data-i18n="b3.s4.p">Một ông già mù lang thang rao giảng chống lại chính tôn giáo của Muad'Dib. Đó là Paul,
+                      vẫn còn sống. Ông bị tay sai của giới tu sĩ giết giữa quảng trường Arrakeen. Duncan Idaho cố ý khiêu khích
+                      Stilgar giết mình để vạch trần Alia.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="common.ending">Kết thúc</h4>
+                    <p data-i18n="b3.s5.p">Leto trở về và đối mặt Alia. Trong khoảnh khắc tỉnh táo cuối cùng, Alia gieo mình qua
+                      cửa sổ. Leto lên ngôi, cưới Ghanima trên danh nghĩa để giữ dòng máu Atreides, còn Farad'n trở thành người
+                      chép sử. Leto chấp nhận dần hóa thành giun cát để đi trọn Con Đường Vàng.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item">
+                  <span class="frame-no">3A</span>
+                  <div class="film-year" data-i18n="film.scifi2003">2003 · Kênh Sci Fi</div>
+                  <h4>Frank Herbert's Children of Dune</h4>
+                  <p data-i18n="b3.f1">Hai tập cuối của loạt phim truyền hình, với James McAvoy vai Leto II và Susan Sarandon vai
+                    Wensicia. Đây là bản chuyển thể duy nhất của cuốn sách đến nay.</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">3</footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 4 ===== -->
+      <section id="book-4" class="book pal-4" data-nav="books" data-scene-title="God Emperor of Dune">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true" data-heat="0.1 0.4">
+            <img class="photo" src="images/photos/erg-chebbi-maroc.jpg" alt="" loading="lazy" decoding="async">
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 04</div>
+          <div class="frame-hud frame-hud-right">1981</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b4.kicker">Cuốn bốn</span>
+            <h2 class="scene-name">God Emperor of Dune</h2>
+            <p class="scene-vn" data-i18n="b4.vn">Hoàng Đế Thần Xứ Cát (tạm dịch)</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b4.tag">Một bạo chúa nghìn năm tự nguyện trở thành kẻ thù chung của cả loài người.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>God Emperor of Dune</span><span data-i18n="b4.label">Cuốn 4 · 1981</span></header>
+            <p class="colophon"><span data-i18n="b4.c1">Khoảng 3.500 năm sau</span><span>Leto II, Siona, Duncan Idaho</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b4.s1.h">Hòa bình của Leto</h4>
+                    <p data-i18n="b4.s1.p">Leto II giờ gần như là một con giun cát khổng lồ, chỉ còn khuôn mặt và đôi tay người.
+                      Arrakis đã phủ xanh, sa mạc chỉ còn một dải nhỏ, toàn bộ hương dược nằm trong kho của Leto. Ông cai trị
+                      bằng đội quân nữ Fish Speakers, kìm hãm du hành và mọi sự đổi mới.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b4.s2.h">Những Duncan Idaho</h4>
+                    <p data-i18n="b4.s2.p">Người Tleilaxu liên tục gửi cho Leto các ghola của Duncan Idaho. Hết bản này đến bản
+                      khác nổi loạn chống lại vị hoàng đế chúng không còn nhận ra, rồi bị giết.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b4.s3.h">Siona và Hwi</h4>
+                    <p data-i18n="b4.s3.p">Siona, hậu duệ của Ghanima, lãnh đạo một nhóm nổi loạn. Leto đưa cô vào sa mạc để thử
+                      thách và cho cô thấy Con Đường Vàng. Siona mang một gen khiến cô vô hình trước mọi tầm nhìn tiên tri. Cùng
+                      lúc, hành tinh Ix gửi đến Hwi Noree, một phụ nữ được tạo ra để Leto yêu, và Leto quyết định cưới cô.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="common.ending">Kết thúc</h4>
+                    <p data-i18n="b4.s4.p">Trong đám rước cưới, Siona và Duncan phá sập cây cầu bắc qua sông Idaho. Leto rơi
+                      xuống nước, thân thể tan rã thành vô số cá cát. Trước khi chết, ông tiết lộ: hàng nghìn năm áp bức là để
+                      khiến nhân loại khao khát tự do và tản mát khắp vũ trụ, để không một kẻ thống trị hay nhà tiên tri nào còn
+                      có thể nắm trọn số phận loài người.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item film-none">
+                  <span class="frame-no">4A</span>
+                  <div class="film-year" data-i18n="common.none">Chưa có</div>
+                  <h4 data-i18n="common.notAdapted">Chưa được chuyển thể</h4>
+                  <p data-i18n="b4.f1">Cuốn sách gần như là một chuỗi đối thoại triết học giữa Leto II và những người quanh ông,
+                    nên đến nay chưa có phim hay phim truyền hình nào chuyển thể.</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">4</footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 5 ===== -->
+      <section id="book-5" class="book pal-5" data-nav="books" data-scene-title="Heretics of Dune">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true">
+            <img class="photo" src="images/photos/desert-skies.jpg" alt="" loading="lazy" decoding="async">
+            <div class="moons"><i class="moon moon-1"></i><i class="moon moon-2"></i></div>
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 05</div>
+          <div class="frame-hud frame-hud-right">1984</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b5.kicker">Cuốn năm</span>
+            <h2 class="scene-name">Heretics of Dune</h2>
+            <p class="scene-vn" data-i18n="b5.vn">Những Kẻ Dị Giáo Xứ Cát (tạm dịch)</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b5.tag">Con Đường Vàng đã thành công, và kẻ thù giờ trở về từ chính nơi nhân loại tản mát.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>Heretics of Dune</span><span data-i18n="b5.label">Cuốn 5 · 1984</span></header>
+            <p class="colophon"><span data-i18n="b5.c1">Khoảng 1.500 năm sau cái chết của Leto II</span><span>Miles Teg, Odrade, Sheeana</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b5.s1.h">Rakis và Thần bị chia cắt</h4>
+                    <p data-i18n="b5.s1.p">Arrakis giờ là Rakis, đã trở lại thành sa mạc. Giun cát mới, mỗi con mang một mảnh ý
+                      thức của Leto, được tôn thờ như "Thần bị chia cắt". Sheeana, một cô bé mồ côi, có khả năng ra lệnh cho
+                      giun cát.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b5.s2.h">Ghola mới của Duncan</h4>
+                    <p data-i18n="b5.s2.p">Hội Bene Gesserit bí mật nuôi một ghola Duncan Idaho trên hành tinh Gammu, giao cho
+                      Bashar Miles Teg, một Mentat lão luyện, bảo vệ. Mẹ Bề trên Taraza và Darwi Odrade, hậu duệ nhà Atreides, lên
+                      kế hoạch dùng Sheeana và Duncan cho mục đích riêng của hội.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b5.s3.h">Honored Matres</h4>
+                    <p data-i18n="b5.s3.p">Những người phụ nữ trở về từ Cuộc Tản Mát, gọi là Honored Matres, dùng bạo lực và kỹ
+                      thuật tình dục để nô lệ hóa đàn ông, chiếm hành tinh này đến hành tinh khác. Duncan và Murbella, một
+                      Honored Matre trẻ, bị ràng buộc lẫn nhau. Bị tra tấn, Teg thức tỉnh năng lực di chuyển nhanh siêu phàm.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="common.ending">Kết thúc</h4>
+                    <p data-i18n="b5.s4.p">Honored Matres thiêu rụi toàn bộ Rakis. Taraza và Teg đều tử trận. Odrade trốn thoát
+                      cùng Sheeana và một con giun cát, rồi trở thành Mẹ Bề trên. Duncan và Murbella chạy thoát trên một con tàu
+                      vô hình.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item film-none">
+                  <span class="frame-no">5A</span>
+                  <div class="film-year" data-i18n="common.none">Chưa có</div>
+                  <h4 data-i18n="common.notAdapted">Chưa được chuyển thể</h4>
+                  <p data-i18n="b5.f1">Hai cuốn cuối gần như vắng mặt hoàn toàn nhà Atreides quen thuộc, nên chưa có dự án phim
+                    nào được công bố.</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">5</footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== BOOK 6 ===== -->
+      <section id="book-6" class="book pal-6" data-nav="books" data-scene-title="Chapterhouse: Dune">
+        <div class="scene film-dark">
+          <div class="scene-media" aria-hidden="true" data-worm="0.66">
+            <img class="photo" src="images/photos/jordan-dusk.jpg" alt="" loading="lazy" decoding="async">
+            <div class="wind"></div>
+          </div>
+          <div class="letterbox letterbox-top"></div>
+          <div class="letterbox letterbox-bottom"></div>
+          <div class="frame-hud frame-hud-left"><span data-i18n="hud.scene">Cảnh</span> 06</div>
+          <div class="frame-hud frame-hud-right">1985</div>
+          <div class="scene-title">
+            <span class="scene-kicker" data-i18n="b6.kicker">Cuốn sáu</span>
+            <h2 class="scene-name">Chapterhouse: Dune</h2>
+            <p class="scene-vn" data-i18n="b6.vn">Tổng Hành Dinh Xứ Cát (tạm dịch)</p>
+          </div>
+          <p class="film-sub scene-sub" data-i18n="b6.tag">Để sống sót, Bene Gesserit phải tự tay tạo ra một Arrakis mới.</p>
+        </div>
+
+        <div class="container">
+          <article class="paper sheet">
+            <header class="running-head"><span>Chapterhouse: Dune</span><span data-i18n="b6.label">Cuốn 6 · 1985</span></header>
+            <p class="colophon"><span data-i18n="b6.c1">Vài năm sau cuốn 5</span><span>Odrade, Murbella, Duncan</span></p>
+            <div class="sheet-grid">
+              <div class="book-plot">
+                <h3 class="sheet-heading"><span data-i18n="common.novel">Theo tiểu thuyết</span></h3>
+                <ol class="plot-steps">
+                  <li class="reveal">
+                    <h4 data-i18n="b6.s1.h">Căn cứ cuối cùng</h4>
+                    <p data-i18n="b6.s1.p">Honored Matres xóa sổ hết hành tinh này đến hành tinh khác của Bene Gesserit.
+                      Chapterhouse, căn cứ bí mật cuối cùng, được Odrade cố ý biến thành sa mạc để nuôi những con giun mang về từ
+                      Rakis và tạo nguồn hương dược mới.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b6.s2.h">Chuẩn bị phản công</h4>
+                    <p data-i18n="b6.s2.p">Murbella được huấn luyện để trở thành một Mẹ Bề trên Bene Gesserit. Hội tạo ra ghola
+                      của Miles Teg và đánh thức ký ức của ông để chỉ huy cuộc chiến sắp tới.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b6.s3.h">Hợp nhất</h4>
+                    <p data-i18n="b6.s3.p">Odrade đến đàm phán với Honored Matres và bị thủ lĩnh của họ giết. Murbella, người mang
+                      trong mình cả hai truyền thống, giết thủ lĩnh Honored Matres và đứng đầu cả hai tổ chức, buộc họ hợp nhất
+                      thành một.</p>
+                  </li>
+                  <li class="reveal">
+                    <h4 data-i18n="b6.s4.h">Kết thúc bỏ ngỏ</h4>
+                    <p data-i18n="b6.s4.p">Duncan, Sheeana và Teg trốn đi trên con tàu vô hình cùng giun cát, tới một vùng vũ trụ
+                      chưa ai biết. Ở đâu đó, một cặp vợ chồng già bí ẩn đang dõi theo họ. Herbert qua đời năm 1986 trước khi
+                      kịp viết tiếp.</p>
+                  </li>
+                </ol>
+                <p class="finis" aria-hidden="true">⁂</p>
+              </div>
+
+              <aside class="filmstrip reveal">
+                <h3 class="strip-label" data-i18n="common.screen">Trên màn ảnh</h3>
+                <div class="film-item film-none">
+                  <span class="frame-no">6A</span>
+                  <div class="film-year" data-i18n="common.none">Chưa có</div>
+                  <h4 data-i18n="common.notAdapted">Chưa được chuyển thể</h4>
+                  <p data-i18n="b6.f1">Con trai tác giả, Brian Herbert, cùng Kevin J. Anderson đã viết phần kết dựa trên ghi chép
+                    của Herbert trong hai cuốn Hunters of Dune (2006) và Sandworms of Dune (2007).</p>
+                </div>
+              </aside>
+            </div>
+            <footer class="folio">6</footer>
+          </article>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===== 04 FILMS: CINEMA TICKETS ===== -->
+    <section id="films" class="films" data-scene="nav.films">
+      <div class="container">
+        <span class="eyebrow reveal" data-i18n="fl.label">04 · Phim chuyển thể</span>
+        <div class="films-head">
+          <h2 class="section-title reveal" data-i18n="fl.title">Dune trên<br><em>màn ảnh</em></h2>
+          <p class="section-body reveal" data-i18n="fl.body">Dune từng bị coi là "không thể chuyển thể". Đến nay mới chỉ ba
+            cuốn đầu được đưa lên màn ảnh.</p>
+        </div>
+        <div class="tickets">
+          <article class="ticket reveal" style="--tk:#E8C8A0; --r:-1.6deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 001984</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Dune</h3>
+              <p class="ticket-dir">David Lynch · <span data-i18n="fl.cov.b1">Cuốn 1</span></p>
+              <p class="ticket-note" data-i18n="fl.1.note">Thất bại phòng vé, sau này được xem là phim kinh điển gây tranh cãi.</p>
+            </div>
+            <div class="ticket-stub"><span>1984</span></div>
+          </article>
+          <article class="ticket reveal" style="--tk:#D9CDB0; --r:1.2deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 002000</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Frank Herbert's Dune</h3>
+              <p class="ticket-dir">John Harrison · <span data-i18n="fl.cov.b1">Cuốn 1</span></p>
+              <p class="ticket-note" data-i18n="fl.2.note">Phim truyền hình ba tập, đoạt giải Emmy cho hiệu ứng hình ảnh.</p>
+            </div>
+            <div class="ticket-stub"><span>2000</span></div>
+          </article>
+          <article class="ticket reveal" style="--tk:#C9D2C4; --r:-0.8deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 002003</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Frank Herbert's Children of Dune</h3>
+              <p class="ticket-dir">Greg Yaitanes · <span data-i18n="fl.cov.b23">Cuốn 2 và 3</span></p>
+              <p class="ticket-note" data-i18n="fl.3.note">Bản duy nhất từng kể đến Leto II và Ghanima.</p>
+            </div>
+            <div class="ticket-stub"><span>2003</span></div>
+          </article>
+          <article class="ticket reveal" style="--tk:#E6B49A; --r:1.4deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 002021</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Dune: Part One</h3>
+              <p class="ticket-dir">Denis Villeneuve · <span data-i18n="fl.cov.b1a">Nửa đầu cuốn 1</span></p>
+              <p class="ticket-note" data-i18n="fl.4.note">Giành 6 giải Oscar.</p>
+            </div>
+            <div class="ticket-stub"><span>2021</span></div>
+          </article>
+          <article class="ticket reveal" style="--tk:#E9D6A4; --r:-1.1deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 002024</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Dune: Part Two</h3>
+              <p class="ticket-dir">Denis Villeneuve · <span data-i18n="fl.cov.b1b">Nửa sau cuốn 1</span></p>
+              <p class="ticket-note" data-i18n="fl.5.note">Đẩy mạnh góc nhìn hoài nghi về đấng cứu thế qua nhân vật Chani.</p>
+            </div>
+            <div class="ticket-stub"><span>2024</span></div>
+          </article>
+          <article class="ticket is-upcoming reveal" style="--tk:#CFC6D8; --r:0.9deg">
+            <div class="ticket-main">
+              <div class="ticket-top"><span data-i18n="fl.admit">Vé xem phim</span><span>Nº 002026</span></div>
+              <p class="ticket-venue" data-i18n="fl.venue">Rạp Arrakeen</p>
+              <h3>Dune: Part Three</h3>
+              <p class="ticket-dir">Denis Villeneuve · <span data-i18n="fl.cov.b2">Cuốn 2</span></p>
+              <p class="ticket-note" data-i18n="fl.6.note">Dự kiến khởi chiếu ngày 18/12/2026.</p>
+            </div>
+            <div class="ticket-stub"><span>2026</span></div>
+            <span class="ticket-stamp" data-i18n="fl.soon">Sắp chiếu</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 05 COMPARISON: THE LEDGER ===== -->
+    <section id="comparison" class="comparison" data-scene="nav.compare">
+      <div class="container">
+        <span class="eyebrow reveal" data-i18n="cmp.label">05 · Sách và phim</span>
+        <h2 class="section-title reveal" data-i18n="cmp.title">Cùng một câu chuyện,<br><em>ba cách kể</em></h2>
+        <p class="section-body reveal" data-i18n="cmp.body">Những điểm khác biệt lớn nhất giữa cuốn Dune đầu tiên và hai lần
+          chuyển thể điện ảnh nổi tiếng nhất.</p>
+
+        <div class="paper ledger reveal">
+          <header class="running-head"><span data-i18n="cmp.head">Bảng đối chiếu</span><span>Dune · 1965</span></header>
+          <div class="table-responsive">
+            <table class="comparison-table">
+              <thead>
+                <tr>
+                  <th data-i18n="cmp.th1">Điểm so sánh</th>
+                  <th data-i18n="cmp.th2">Tiểu thuyết (1965)</th>
+                  <th>David Lynch (1984)</th>
+                  <th>Denis Villeneuve (2021, 2024)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="cmp.r1.k">Thời gian</td>
+                  <td data-i18n="cmp.r1.a">Kéo dài khoảng hai năm sau khi Paul gia nhập Fremen.</td>
+                  <td data-i18n="cmp.r1.b">Nén lại, các mốc thời gian không rõ ràng.</td>
+                  <td data-i18n="cmp.r1.c">Chỉ vài tháng, không có bước nhảy thời gian.</td>
+                </tr>
+                <tr>
+                  <td>Alia</td>
+                  <td data-i18n="cmp.r2.a">Ra đời, là đứa trẻ có ý thức người lớn và giết Nam tước.</td>
+                  <td data-i18n="cmp.r2.b">Ra đời và giết Nam tước như trong sách.</td>
+                  <td data-i18n="cmp.r2.c">Chưa ra đời, chỉ trò chuyện với Jessica từ trong bụng mẹ.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="cmp.r3.k">Cái chết của Nam tước</td>
+                  <td data-i18n="cmp.r3.a">Bị Alia đâm bằng kim Gom Jabbar.</td>
+                  <td data-i18n="cmp.r3.a">Bị Alia đâm bằng kim Gom Jabbar.</td>
+                  <td data-i18n="cmp.r3.c">Bị Paul tự tay giết trước mặt Hoàng đế.</td>
+                </tr>
+                <tr>
+                  <td>Chani</td>
+                  <td data-i18n="cmp.r4.a">Người yêu trung thành, chấp nhận đứng sau Irulan.</td>
+                  <td data-i18n="cmp.r4.b">Vai trò mờ nhạt.</td>
+                  <td data-i18n="cmp.r4.c">Hoài nghi lời tiên tri, phản đối thánh chiến và rời bỏ Paul.</td>
+                </tr>
+                <tr>
+                  <td>Liet-Kynes</td>
+                  <td data-i18n="cmp.r5.a">Nam, chết một mình trong sa mạc.</td>
+                  <td data-i18n="cmp.r5.b">Nam, xuất hiện ngắn.</td>
+                  <td data-i18n="cmp.r5.c">Nữ, hy sinh để gọi giun cát tấn công quân Sardaukar.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="cmp.r6.k">Kết thúc</td>
+                  <td data-i18n="cmp.r6.a">Paul thắng, nhưng biết thánh chiến không thể tránh.</td>
+                  <td data-i18n="cmp.r6.b">Mưa rơi trên Arrakis, Paul như một vị thần thật.</td>
+                  <td data-i18n="cmp.r6.c">Thánh chiến bắt đầu, Chani quay lưng. Lời cảnh báo của Herbert được đưa lên trước.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EPILOGUE + THE END ===== -->
+    <section class="the-end film-dark" data-scene="end.the">
+      <div class="scene-media" aria-hidden="true">
+        <img class="photo" src="images/photos/rub-al-khali-kz01.jpg" alt="" loading="lazy" decoding="async">
+        <div class="wind"></div>
+      </div>
+      <div class="letterbox letterbox-top"></div>
+      <div class="letterbox letterbox-bottom"></div>
+      <div class="container">
+        <span class="eyebrow reveal" data-i18n="end.label">Lời kết</span>
+        <h2 class="conclusion-title reveal" data-i18n="end.title">Một bộ truyện chống lại <em>chính người anh hùng</em> của nó</h2>
+        <div class="conclusion-cols">
+          <p class="lead reveal" data-i18n="end.p1">Cuốn đầu kể về sự trỗi dậy của một đấng cứu thế. Năm cuốn sau kể về hậu
+            quả: hàng tỷ người chết, một đế chế tôn giáo mục ruỗng, một bạo chúa nghìn năm, và cuối cùng là một nhân loại phải
+            học cách sống mà không cần ai dẫn đường.</p>
+          <p class="lead reveal" data-i18n="end.p2">Phim có thể dừng lại ở khoảnh khắc chiến thắng. Sách thì không. Đó là lý do
+            Dune vẫn đáng đọc trọn vẹn cả sáu cuốn.</p>
+        </div>
+        <div class="end-card reveal" aria-hidden="true">
+          <span class="end-rule"></span><span class="end-word" data-i18n="end.the">Hết</span><span class="end-rule"></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER: END CREDITS ===== -->
+  <footer class="site-footer film-dark">
     <div class="container">
-      <div class="author-grid">
-        <div class="author-visual reveal-left">
-          <img src="frank-herbert.jpg" alt="Frank Herbert, author of Dune"
-            style="width:100%;height:100%;object-fit:cover;">
-          <div class="author-visual-label">Frank Herbert · 1984</div>
+      <div class="credits">
+        <div class="credit reveal"><span class="credit-role" data-i18n="cr.based">Dựa trên tiểu thuyết của</span><span class="credit-name">Frank Herbert</span></div>
+        <div class="credit reveal"><span class="credit-role" data-i18n="cr.made">Tóm tắt và thiết kế</span><span class="credit-name">Trọng Nhân</span></div>
+        <div class="credit reveal"><span class="credit-role" data-i18n="cr.school">Thực hiện tại</span><span class="credit-name">PTNK · 2026</span></div>
+        <div class="credit reveal">
+          <span class="credit-role" data-i18n="ft.sources">Nguồn</span>
+          <span class="credit-links">
+            <a href="https://archive.org/details/daboree_yahoo_Dune" target="_blank" rel="noopener noreferrer"><span data-i18n="ft.book">Sách</span></a>
+            <a href="https://www.imdb.com/title/tt0087182/" target="_blank" rel="noopener noreferrer">Dune (1984)</a>
+            <a href="https://www.imdb.com/title/tt1160419/" target="_blank" rel="noopener noreferrer">Dune (2021)</a>
+            <a href="https://www.imdb.com/title/tt15239678/" target="_blank" rel="noopener noreferrer">Dune: Part Two (2024)</a>
+          </span>
         </div>
-        <div class="reveal-right">
-          <span class="section-number">01 — Tác giả</span>
-          <div class="author-info">
-            <h3>Frank Herbert</h3>
-            <p class="author-dates">1920 — 1986 · Tacoma, Washington</p>
-            <p class="author-bio">
-              Frank Herbert là nhà văn khoa học viễn tưởng Mỹ, được biết đến nhiều nhất qua bộ tiểu thuyết Dune. Lớn lên
-              tại vùng Tây Bắc Thái Bình Dương, Herbert từng làm phóng viên và nhiếp ảnh gia trước khi chuyển sang sáng
-              tác.
-            </p>
-            <br>
-            <p class="author-bio">
-              Ý tưởng về Dune nảy sinh từ một bài nghiên cứu năm 1957 về các đụn cát Oregon và cách kiểm soát xói mòn
-              bằng cỏ biển. Herbert đã dành <strong>sáu năm</strong> nghiên cứu và viết, kết hợp kiến thức về sinh thái
-              học, tâm lý học, triết học Thiền tông và lịch sử Trung Đông để tạo nên một trong những vũ trụ hư cấu phức
-              tạp nhất trong lịch sử văn học.
-            </p>
-            <br>
-            <p class="author-bio">
-              Herbert có quan điểm cực kỳ phê phán về các "siêu anh hùng," cho rằng việc trao quyền phán xét và quyết
-              định cho một cá nhân là cách chắc chắn nhất để hủy hoại một nền văn minh.
-            </p>
-          </div>
-        </div>
+      </div>
+      <div class="photo-credits reveal">
+        <p class="photo-credits-head" data-i18n="ft.photos">Ảnh sa mạc thật từ Wikimedia Commons, đã chỉnh màu, dùng theo giấy phép tự do</p>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Liwa_desert.jpg" target="_blank" rel="noopener noreferrer">Liwa desert</a> · ShiluGeo1PU · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Erg_Chebbi_sunset.jpg" target="_blank" rel="noopener noreferrer">Erg Chebbi sunset</a> · Thomas Fuhrmann · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ar-Rub%27_Al-Khali_(Oman)_kz05.jpg" target="_blank" rel="noopener noreferrer">Ar-Rub' Al-Khali (Oman) kz05</a> · Krzysztof Ziarnek, Kenraiz · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Erg_Chebbi_in_the_evening_light.jpg" target="_blank" rel="noopener noreferrer">Erg Chebbi in the evening light</a> · Thomas Fuhrmann · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Erg_Chebbi_Maroc.jpg" target="_blank" rel="noopener noreferrer">Erg Chebbi Maroc</a> · Rosino · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Desert_Skies_(Unsplash).jpg" target="_blank" rel="noopener noreferrer">Desert Skies</a> · Jared Evans (Unsplash) · CC0</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Jordan_(8695104427).jpg" target="_blank" rel="noopener noreferrer">Jordan (8695104427)</a> · Luca Nebuloni · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Sand_Dune_Ripples_(Unsplash).jpg" target="_blank" rel="noopener noreferrer">Sand Dune Ripples</a> · Todd Vogel (Unsplash) · CC0</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ar-Rub%27_Al-Khali_(Oman)_kz01.jpg" target="_blank" rel="noopener noreferrer">Ar-Rub' Al-Khali (Oman) kz01</a> · Krzysztof Ziarnek, Kenraiz · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+        </ul>
+        <p class="photo-credits-head covers-note" data-i18n="ft.covers">Ảnh bìa các ấn bản cũ lấy từ <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a>, chỉ dùng để giới thiệu sách. Bản quyền bìa thuộc nhà xuất bản và họa sĩ.</p>
+      </div>
+      <div class="footer-mark" aria-hidden="true">DUNE</div>
+      <div class="footer-bottom">
+        <p class="footer-credit" data-i18n="ft.credit">Dune © Frank Herbert 1965 đến 1985 · Trang tóm tắt bởi Trọng Nhân · PTNK 2026</p>
+        <button class="to-top" id="toTop"><span data-i18n="ft.top">Lên đầu trang</span> <i class="fa-solid fa-arrow-up"></i></button>
       </div>
     </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- QUOTE 1 (Moved as requested) -->
-  <section class="quote-section reveal">
-    <div class="container">
-      <div class="quote-mark">"</div>
-      <p class="quote-text">Ta không được sợ hãi. Sợ hãi là kẻ giết chóc tâm trí. Sợ hãi là cái chết nhỏ mang đến sự
-        hủy diệt hoàn toàn. Ta sẽ đối mặt với nỗi sợ của mình. Ta sẽ để nó đi qua và xuyên qua ta. Và khi nó đi qua, nơi
-        nỗi sợ đi qua sẽ chẳng còn gì. Chỉ mình ta ở lại.</p>
-      <p class="quote-author">Litany Against Fear — Phép thử Gom Jabbar</p>
-    </div>
-  </section>
-
-  <div class="ornament">◆ ◆ ◆</div>
-
-  <!-- 02 — OVERVIEW -->
-  <section id="overview">
-    <div class="container">
-      <div class="reveal">
-        <span class="section-number">02 — Tổng quan tác phẩm</span>
-        <h2 class="section-title">Một vũ trụ được<br>xây dựng từ cát</h2>
-      </div>
-      <div class="section-body reveal">
-        <p>
-          Lấy bối cảnh trong một tương lai xa xôi, nơi nhân loại phân tán khắp vũ trụ dưới một hệ thống phong kiến liên
-          hành tinh, câu chuyện xoay quanh hành tinh sa mạc <strong>Arrakis</strong> nơi duy nhất sản sinh ra
-          <em>melange</em>, thứ hương dược quý hiếm nhất vũ trụ, cần thiết cho du hành không gian, kéo dài tuổi thọ và
-          mở rộng ý thức.
-        </p>
-        <br>
-        <p>
-          Nhân vật trung tâm <strong>Paul Atreides</strong>, người thừa kế của Gia tộc Atreides, bị cuốn vào cuộc tranh
-          giành quyền lực tàn khốc khi gia đình anh nhận quyền cai quản Arrakis một cái bẫy được giăng bởi Hoàng đế và
-          Gia tộc Harkonnen thù địch. Sau khi gia đình bị đoàn quân Harkonnen và đội quân hoàng đế Sardaukar tấn công và
-          tiêu diệt, Paul hòa nhập với người Fremen bản địa và dần trở
-          thành nhà lãnh đạo hay ở một góc nhìn khác, cậu dần trở thành <em>huyền thoại Lisan al Gaib kẻ được sắp đặt
-            bởi hội nữ tu Bene Gesserit</em>.
-        </p>
-        <br>
-        <!-- <p>
-          Dune không chỉ là khoa học viễn tưởng. Với nghệ thuật tự sự đa điểm nhìn, cấu trúc phản anh hùng, và hệ
-          thống ẩn dụ sinh thái, chính trị phức tạp, Dune sở hữu đầy đủ đặc trưng của một tiểu thuyết hiện đại.
-        </p> -->
-      </div>
-    </div>
-  </section>
-
-
-
-  <div class="section-divider"></div>
-
-  <!-- 03 — THEMES (CORE) -->
-  <section id="core-themes">
-    <div class="container">
-      <div class="reveal">
-        <span class="section-number">03 — Chủ đề tư tưởng</span>
-        <h2 class="section-title">Những tầng nghĩa<br>ẩn dưới lớp cát</h2>
-        <p class="section-body" style="margin-bottom: 2rem;">
-          Thay vì những bài giảng đạo lý, Frank Herbert lồng ghép tư tưởng của mình trực tiếp vào những đoạn thoại sắc
-          lẹm và sự giằng xé trong cốt truyện.
-        </p>
-      </div>
-      <div class="technique-list">
-        <div class="technique-item reveal">
-          <div class="technique-num">01</div>
-          <div>
-            <h4>Quyền lực tuyệt đối</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Kẻ nào có khả năng phá hủy một thứ, kẻ đó mới thực sự kiểm soát nó." – Paul Atreides
-            </blockquote>
-            <p>Chủ đề này thể hiện rõ ở cuối truyện: Paul không dựa vào quân đội để khuất phục Hoàng đế. Cậu chiến thắng
-              bằng cách đe dọa sẽ dùng nước để hủy diệt vĩnh viễn vòng đời sinh sản của loài Giun Cát, cắt đứt hoàn toàn
-              nguồn cung Hương dược của vũ trụ.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">02</div>
-          <div>
-            <h4>Luật lệ của sinh tồn</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Hắn trao nước của hắn cho người chết." – Tiếng thì thầm của người Fremen khi Paul khóc.
-            </blockquote>
-            <p>Thiên nhiên Arrakis không vô tri mà là một "nhân vật" định hình cốt truyện. Sự khắc nghiệt ép người
-              Fremen mặc đồ lọc tái chế mồ hôi, và biến một hành động tự nhiên (rơi nước mắt cho cái chết của Jamis)
-              thành một nghi lễ thiêng liêng nhất, chấn động cả bộ tộc.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">03</div>
-          <div>
-            <h4>Bi kịch của "Đấng cứu thế"</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Cậu nhìn thấy tương lai của mình... một cuộc thánh chiến tàn bạo lao đi dưới ngọn cờ mang biểu tượng của
-              gia tộc cậu."
-            </blockquote>
-            <p>Xuyên suốt cốt truyện, Paul liên tục vùng vẫy để thoát khỏi danh xưng "Đấng cứu thế". Bi kịch lớn nhất là
-              cậu nhận ra để sống sót và báo thù cho cha, cậu buộc phải châm ngòi cho một cuộc chiến tranh tàn sát hàng
-              tỷ người mà bản thân cậu vô cùng kinh tởm.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">04</div>
-          <div>
-            <h4>Sự thao túng tín ngưỡng</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Chúng ta đã gieo rắc những truyền thuyết ở đây... để nếu một Nữ tu mắc kẹt, bà ta sẽ được bảo vệ."
-            </blockquote>
-            <p>Sự sùng bái của người Fremen dành cho Paul không hề tự nhiên. Những lời tiên tri cậu ứng nghiệm khi đến
-              Arrakis thực chất là kịch bản giả mạo (Missionaria Protectiva) do hội Bene Gesserit dàn dựng từ hàng ngàn
-              năm trước để thao túng niềm tin quần chúng.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">05</div>
-          <div>
-            <h4>Nhà tù của thời gian</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Tầm nhìn tiên tri không phải là ánh sáng, nó là một nhà tù giam lỏng sự lựa chọn."
-            </blockquote>
-            <p>Khả năng nhìn thấy tương lai nhờ Hương dược không mang lại tự do cho Paul. Cốt truyện liên tục khắc họa
-              sự bất lực của cậu khi nhận ra: biết trước các nhánh tương lai đồng nghĩa với việc mọi quyết định ở hiện
-              tại đều chỉ là bước đi trên một bàn cờ đã được định sẵn.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">06</div>
-          <div>
-            <h4>Ý chí và Bản năng</h4>
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Con vật sẽ cắn đứt chân mình để thoát bẫy. Con người sẽ ở lại, chịu đựng nỗi đau, và chờ đợi để giết kẻ
-              đi săn."
-            </blockquote>
-            <p>Câu nói của Nữ tu viện trưởng ở phép thử Gom Jabbar đầu truyện chính là lời tiên tri cho toàn bộ hành
-              trình của Paul. Cậu chấp nhận chịu đựng nỗi đau mất gia tộc, nấp mình chui lủi giữa sa mạc như trong một
-              cái bẫy, để chờ thời cơ lật đổ Hoàng đế.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-  <!-- 04 — NARRATIVE TECHNIQUES -->
-  <section id="narrative">
-    <div class="container">
-      <div class="reveal">
-        <span class="section-number">04 — Tri thức Ngữ văn</span>
-        <h2 class="section-title">Phân tích qua 5 đặc trưng<br>Tiểu thuyết Hiện đại</h2>
-      </div>
-      <div class="technique-list">
-        <div class="technique-item reveal">
-          <div class="technique-num">01</div>
-          <div>
-            <h4>Kết cấu chương đoạn hiện đại</h4>
-            <p>Thay vì kể chuyện tuyến tính A-B-C, Herbert mở đầu mỗi chương bằng "Epigraph" — các trích đoạn nhật ký,
-              bình sử, văn bản tôn giáo hư cấu từ tương lai. Kỹ thuật này tạo ra "ảo giác" chân thực, buộc người đọc
-              chưa bước vào truyện đã bị dội những mảnh vỡ lịch sử, phải tự mình chắp vá bức tranh thế giới đồ sộ này.
-            </p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">02</div>
-          <div>
-            <h4>Cốt truyện phi tuyến tính &amp; Thời gian tâm lý</h4>
-            <p>Thời gian vật lý bị lu mờ. Nhờ khả năng tiên tri của Paul, dòng trần thuật liên tục bị xé rách bởi những
-              viễn cảnh, giấc mơ và hồi ức đan xen trong hiện tại.</p>
-
-            <blockquote
-              style="font-style: italic; color: var(--sand); border-left: 3px solid var(--spice); padding-left: 1rem; margin: 1rem 0;">
-              "Điều bí ẩn của sự sống không phải là một vấn đề cần giải quyết, mà là một thực tại cần trải nghiệm. Sự
-              thấu hiểu phải trôi cùng dòng chảy của quá trình đó."
-            </blockquote>
-
-            <p>Người đọc trôi theo dòng ý thức của nhân vật, chứng kiến tương lai thay đổi liên tục dựa trên từng biến
-              số quyết định của hiện tại.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">03</div>
-          <div>
-            <h4>Thế giới nội tâm &amp; Sự biến thiên tính cách</h4>
-            <p>Đây là đặc trưng quan trọng nhất. Paul Atreides là một <strong>"Phản anh hùng" (Anti-hero)</strong>. Hành
-              trình của cậu đi từ thiếu gia ngây thơ đến đấng cứu thế bị giam cầm trong chính quyền lực của mình. Cậu
-              chiến thắng, nhưng tuyệt vọng tột cùng khi thấy chiến thắng đó khơi mào cho một cuộc thánh chiến đẫm máu
-              tàn sát hàng tỷ người. Nhân vật vật lộn với hệ thống lớn hơn chính mình.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">04</div>
-          <div>
-            <h4>Điểm nhìn đa dạng, phức tạp</h4>
-            <p>Dune sử dụng điểm nhìn ngôi thứ ba hạn tri, dịch chuyển liên tục. Cùng một sự kiện gặp người Fremen: với
-              Paul là sự sinh tồn, với Lady Jessica là cơ hội chính trị, với người bản địa là lời tiên tri ứng nghiệm.
-              Không một ai nắm được toàn bộ sự thật.</p>
-          </div>
-        </div>
-        <div class="technique-item reveal">
-          <div class="technique-num">05</div>
-          <div>
-            <h4>Sự đan cài ngôn ngữ tinh vi</h4>
-            <p>Herbert xây dựng các hệ ngôn ngữ phản ánh xuất thân. Lời nói của Paul hòa quyện tinh vi giữa sự kiêu hãnh
-              quý tộc Atreides, thủ thuật tâm lý của Hội Bene Gesserit, và từ vựng hoang dã của người Fremen. Ngôn ngữ
-              tự bộc lộ sự dịch chuyển bản sắc văn hóa của nhân vật mà không cần người kể chuyện giải thích dông dài.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="ornament">◆ ◆ ◆</div>
-
-  <!-- 05 — THEMES -->
-  <section id="themes">
-    <div class="container">
-      <div class="reveal">
-        <span class="section-number">05 — Tính thời sự</span>
-        <h2 class="section-title">Những câu hỏi thời sự<br>ẩn dưới lớp cát</h2>
-        <p class="section-body" style="margin-bottom: 2rem;">
-          Tiểu thuyết hiện đại không chỉ đổi mới hình thức mà còn mang vác những suy tư của thời đại. Ra đời năm 1965,
-          Dune đặt ra những vấn đề cốt lõi vẫn đang hiện hữu trong thế kỷ 21.
-        </p>
-      </div>
-      <div class="relevance-grid">
-        <div class="relevance-card reveal">
-          <span class="relevance-icon"><i class="fa-solid fa-oil-well"></i></span>
-          <h4>Ẩn dụ Địa chính trị</h4>
-          <p>Hương dược (Melange) chính là ẩn dụ cho dầu mỏ. Cuộc chiến giành Arrakis phản chiếu chính xác xung đột lợi
-            ích tại Trung Đông. Ai kiểm soát tài nguyên hữu hạn, kẻ đó nắm giữ vận mệnh vũ trụ.</p>
-        </div>
-        <div class="relevance-card reveal" style="transition-delay: 0.1s">
-          <span class="relevance-icon"><i class="fa-solid fa-masks-theater"></i></span>
-          <h4>Giải thiêng tín ngưỡng</h4>
-          <p>Tôn giáo trong tác phẩm bị vũ khí hóa thành công cụ kiểm soát thông qua chương trình Missionaria
-            Protectiva.</p>
-          <blockquote
-            style="font-style: italic; color: var(--text-primary); border-left: 3px solid var(--spice); padding-left: 1rem; margin-top: 0.8rem;">
-            "Khi tôn giáo và chính trị đi chung một cỗ xe, những người cầm cương sẽ tin rằng không gì có thể cản đường
-            họ. Họ sẽ lao thẳng xuống vực thẳm."
-          </blockquote>
-        </div>
-        <div class="relevance-card reveal" style="transition-delay: 0.2s">
-          <span class="relevance-icon"><i class="fa-solid fa-microchip"></i></span>
-          <h4>Ranh giới Trí tuệ Nhân tạo</h4>
-          <p>Cuộc thánh chiến Butlerian trong quá khứ của Dune đã cấm tuyệt đối máy tính: <em>"Không được chế tạo máy
-              móc có tư duy giống con người"</em>. Một lời cảnh báo sắc bén tự năm 1965 cho cơn sốt AI hiện nay.</p>
-        </div>
-        <div class="relevance-card reveal" style="transition-delay: 0.3s">
-          <span class="relevance-icon"><i class="fa-solid fa-seedling"></i></span>
-          <h4>Hệ sinh thái tàn nhẫn</h4>
-          <blockquote
-            style="font-style: italic; color: var(--text-primary); border-left: 3px solid var(--spice); padding-left: 1rem; margin-bottom: 0.8rem;">
-            "Chức năng cao nhất của sinh thái học là thấu hiểu các hệ lụy." – Pardot Kynes
-          </blockquote>
-          <p>Mỗi tương tác tại Arrakis đều có giá của nó. Quy luật bảo toàn năng lượng ép buộc người Fremen tái chế từng
-            giọt mồ hôi, biến môi trường thành một "nhân vật" thực sự định hình văn hóa.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- 06 — COMPARISON -->
-  <section id="comparison">
-    <div class="container">
-      <div class="reveal">
-        <span class="section-number">06 — Liên hệ văn bản</span>
-        <h2 class="section-title">Giao thoa tư duy<br>Văn học Hiện đại</h2>
-        <p class="section-body">Sự tương đồng trong bút pháp nghệ thuật giữa <em>Dune</em> và các tác phẩm trong chương
-          trình Ngữ Văn 12 cho thấy dòng chảy chung của văn học hiện đại toàn cầu.</p>
-      </div>
-
-      <div class="table-responsive reveal" style="margin-top: 2rem;">
-        <table class="comparison-table">
-          <tr>
-            <th>Tiêu chí / Tác phẩm</th>
-            <th>Dune (Frank Herbert)</th>
-            <th>Số Đỏ (Vũ Trọng Phụng)</th>
-            <th>Chiếc thuyền ngoài xa (Nguyễn Minh Châu)</th>
-          </tr>
-          <tr>
-            <td><strong>Xây dựng nhân vật</strong></td>
-            <td>Paul Atreides – Anh hùng "giả", là nạn nhân của di truyền và chính trị. Phức tạp đạo đức.</td>
-            <td>Xuân Tóc Đỏ – Anh hùng "rởm" do một xã hội lố lăng, rởm đời nhào nặn nên.</td>
-            <td>Người đàn bà hàng chài – Phá vỡ định kiến "nạn nhân thuần túy", mang vẻ đẹp khuất lấp.</td>
-          </tr>
-          <tr>
-            <td><strong>Kỹ thuật điểm nhìn</strong></td>
-            <td>Ngôi thứ ba hạn tri dịch chuyển. Mỗi nhân vật thấy một "sự thật" khác nhau.</td>
-            <td>Điểm nhìn trào phúng, mỉa mai khách quan của người kể chuyện toàn tri.</td>
-            <td>Điểm nhìn đa chiều. Phùng từ xa thấy "đẹp như tranh", lại gần thấy bạo lực tàn nhẫn.</td>
-          </tr>
-          <tr>
-            <td><strong>Tính hiện đại</strong></td>
-            <td>Giải thiêng hình tượng đấng cứu thế hoàn mỹ; phê phán quyền lực đế chế.</td>
-            <td>Giải thiêng các giá trị đạo đức giả, văn minh rởm của xã hội Âu hóa.</td>
-            <td>Khước từ cái nhìn đơn giản, một chiều về con người; đi sâu vào góc khuất đời sống.</td>
-          </tr>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- CONCLUSION -->
-  <section class="conclusion-section">
-    <div class="container">
-      <div class="conclusion-content reveal">
-        <span class="section-number">Kết luận</span>
-        <h2 class="conclusion-title">Khi văn học chạm đến tầm vóc sinh thái</h2>
-        <p class="conclusion-text">
-          Sáu mươi năm trước, Frank Herbert ngồi nhìn những đụn cát di chuyển ở Oregon. Ông định viết về cát, về sự bảo
-          toàn năng lượng trong tự nhiên. Nhưng cuối cùng, ông lại viết về con người.
-        </p>
-        <br>
-        <p class="conclusion-text">
-          Đó chính là giá trị cốt lõi của tiểu thuyết hiện đại: Nó không trao cho ta một câu trả lời dễ dãi về cái thiện
-          chiến thắng cái ác, nó đặt ra những câu hỏi sắc bén về sự phức tạp của con người, về ranh giới quyền lực và hệ
-          sinh thái mà mỗi thế hệ phải tự đi tìm lời giải.
-        </p>
-        <br><br>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <p>Dune © Frank Herbert 1965 · Thiết kế thuyết trình bởi Trọng Nhân · PTNK 2026</p>
-    <p style="margin-top: 0.5rem; font-size: 0.85em; opacity: 0.7;">
-      <a href="https://docs.google.com/document/d/1yTRYJThfIHe4K81HI5kROcs3Qz5KWCa6/edit" target="_blank" rel="noopener noreferrer" style="color: var(--spice); text-decoration: underline; text-underline-offset: 3px;">
-        <i class="fa-solid fa-file-lines"></i> Nguồn script thuyết trình
-      </a>
-    </p>
-    <p style="margin-top: 0.4rem; font-size: 0.85em; opacity: 0.7;">
-      Ý tưởng từ:
-      <a href="https://archive.org/details/daboree_yahoo_Dune" target="_blank" rel="noopener noreferrer" style="color: var(--spice); text-decoration: underline; text-underline-offset: 3px;">
-        <i class="fa-solid fa-book"></i> Sách
-      </a>
-      ·
-      <a href="https://www.imdb.com/title/tt1160419/" target="_blank" rel="noopener noreferrer" style="color: var(--spice); text-decoration: underline; text-underline-offset: 3px;">
-        <i class="fa-solid fa-film"></i> Dune (2021)
-      </a>
-      ·
-      <a href="https://www.imdb.com/title/tt15239678/" target="_blank" rel="noopener noreferrer" style="color: var(--spice); text-decoration: underline; text-underline-offset: 3px;">
-        <i class="fa-solid fa-film"></i> Dune: Part Two (2024)
-      </a>
-    </p>
   </footer>
 
+  <script src="i18n.js"></script>
   <script src="script.js"></script>
 </body>
 
